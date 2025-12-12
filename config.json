@@ -1,0 +1,29 @@
+{
+  "app": {
+    "default_role": "dispatcher",
+    "ui_color": "#0f4c81",
+    "accent_color": "#12939A"
+  },
+  "data": {
+    "historical_csv": "historical_data.csv"
+  },
+  "notifications": {
+    "email": {
+      "enabled": false,
+      "smtp_server": "smtp.example.com",
+      "smtp_port": 587,
+      "username": "",
+      "password": ""
+    },
+    "sms": {
+      "enabled": false,
+      "twilio_sid": "",
+      "twilio_token": "",
+      "from": "+10000000000"
+    }
+  },
+  "users": {
+    "dispatcher": "dispatcher_pass",
+    "hydrologist": "hydro_pass"
+  }
+}

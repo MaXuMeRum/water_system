@@ -1,22 +1,26 @@
-from typing import Dict
+"""
+decision.py - simple decision support.
+Exposes:
+- recommend_actions(history, thresholds) -> list of recommendations
+"""
+import analysis, storage
 
-class DecisionEngine:
-    def __init__(self, low_thresh: float = 0.25, high_thresh: float = 0.85):
-        self.low = low_thresh
-        self.high = high_thresh
+DEFAULTS = {'high_level_pct':0.9, 'low_level_pct':0.2}
 
-    def evaluate_level(self, level: float, capacity: float) -> Dict:
-        ratio = level / capacity if capacity else 0.0
-        if ratio < self.low:
-            return {'action':'increase_inflow', 'reason':'low_level', 'ratio': ratio}
-        if ratio > self.high:
-            return {'action':'open_spillway', 'reason':'high_level', 'ratio': ratio}
-        return {'action':'hold', 'reason':'normal', 'ratio': ratio}
-
-    def evaluate_quality(self, ph: float = None, turbidity: float = None) -> Dict:
-        issues = []
-        if ph is not None and not (6.5 <= ph <= 8.5):
-            issues.append('ph_out_of_range')
-        if turbidity is not None and turbidity > 5.0:
-            issues.append('high_turbidity')
-        return {'action':'alert' if issues else 'ok', 'issues': issues}
+def recommend_actions(thresholds=None):
+    thr = dict(DEFAULTS)
+    if thresholds: thr.update(thresholds)
+    recs = []
+    hist = storage.get_history()
+    for name, series in hist.items():
+        if not series: continue
+        # series items: (ts, level, meta)
+        last = series[-1]
+        level = last[1]
+        cap = last[2].get('capacity') or 1.0
+        pct = level / cap
+        if pct >= thr['high_level_pct']:
+            recs.append({'name':name,'action':'increase_outflow','reason':f'level {pct*100:.1f}% >= {thr["high_level_pct"]*100:.0f}%' })
+        elif pct <= thr['low_level_pct']:
+            recs.append({'name':name,'action':'decrease_outflow','reason':f'level {pct*100:.1f}% <= {thr["low_level_pct"]*100:.0f}%' })
+    return recs

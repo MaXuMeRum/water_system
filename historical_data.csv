@@ -1,0 +1,4 @@
+timestamp,reservoir,level,capacity,inflow,outflow
+2025-12-12T20:05:16.847586,Reservoir A,70,100,0.5,0.3
+2025-12-12T20:05:16.847586,Reservoir B,40,80,0.2,0.1
+2025-12-12T20:05:16.847586,Reservoir C,22,50,0.1,0.05
